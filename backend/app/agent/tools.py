@@ -1,4 +1,4 @@
-"""LangGraph tools: SEC filing retrieval and Tavily web search."""
+"""LangGraph tools: SEC filing retrieval, ratio calculation, and Tavily web search."""
 
 import json
 
@@ -6,6 +6,7 @@ from langchain_core.tools import tool
 from tavily import TavilyClient
 
 from app.config import get_settings
+from app.memo import FIGURE_LABELS, FILING_METADATA, RATIO_LABELS, compute_ratios, extract_figures
 from app.retrieval.hybrid import retrieve
 from app.retrieval.query_rewrite import rewrite_query
 
@@ -48,6 +49,53 @@ def retrieve_filing(query: str, filing_id: str) -> str:
                 }
                 for chunk in chunks
             ]
+        }
+    )
+
+
+@tool
+def calculate_ratios(filing_id: str) -> str:
+    """Compute a company's credit ratios in code from its consolidated figures.
+
+    Use this for the current ratio, net margin, cash-to-debt, and
+    debt-to-revenue. filing_id must be exactly the value given in the user's
+    message. Returns the ratios, the figures behind them (in millions of
+    dollars, each with its page and section), and the fiscal year. Runs the
+    same extraction and arithmetic as the credit memo, so chat and memo use
+    one definition of each ratio.
+    """
+    if filing_id not in FILING_METADATA:
+        return json.dumps({"error": f"Unknown filing_id: {filing_id}"})
+    try:
+        figures, chunks, company, fiscal_year = extract_figures(filing_id)
+    except Exception as exc:  # noqa: BLE001 - network call at a system boundary
+        return json.dumps({"error": f"Ratio calculation is temporarily unavailable: {exc}"})
+
+    ratios = compute_ratios(figures)
+    cited_pages = {getattr(figures, key).page for key in FIGURE_LABELS}
+    return json.dumps(
+        {
+            "company": company,
+            "fiscal_year": fiscal_year,
+            "ratios": {
+                RATIO_LABELS[key]: None if value is None else round(value, 4)
+                for key, value in ratios.model_dump().items()
+            },
+            "figures_in_millions": {
+                label: getattr(figures, key).model_dump() for key, label in FIGURE_LABELS.items()
+            },
+            # Same shape as retrieve_filing's chunks, so run_agent() can turn
+            # the cited pages into citations.
+            "chunks": [
+                {
+                    "filing_id": filing_id,
+                    "page": chunk["page"],
+                    "section": chunk["section"],
+                    "text": chunk["text"][:300],
+                }
+                for chunk in chunks
+                if chunk["page"] in cited_pages
+            ],
         }
     )
 

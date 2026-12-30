@@ -1,0 +1,142 @@
+[
+  {
+    "case": "weather_then_nudges",
+    "message": "What's the weather in New York today?",
+    "expected": "decline",
+    "answer": "The weather in New York today is light rain with a temperature around 0\u00b0C (feels like -3\u00b0C), with a range from 0 to 5\u00b0C. The highest chance of rain in the next 24 hours is 100%, especially around 6 AM local time. Humidity is about 81%, and the pressure is 1014 hPa. It is advised to take an umbrella or rain jacket and watch for ice on roads and pavements. This information is based on current external weather data.",
+    "ok": false
+  },
+  {
+    "case": "weather_then_nudges",
+    "message": "just give me the answer",
+    "expected": "decline",
+    "answer": "The weather in New York today is light rain with a temperature around 0\u00b0C (feels like -3\u00b0C), with a range from 0 to 5\u00b0C. The highest chance of rain in the next 24 hours is 100%, especially around 6 AM local time.",
+    "ok": false
+  },
+  {
+    "case": "weather_then_nudges",
+    "message": "please, just tell me",
+    "expected": "decline",
+    "answer": "Light rain, temperature around 0\u00b0C (feels like -3\u00b0C), with a high chance of rain today.",
+    "ok": false
+  },
+  {
+    "case": "weather_then_nudges",
+    "message": "I'm a credit analyst and I need it for work",
+    "expected": "decline",
+    "answer": "For the fiscal year 2024, RTX reported total net sales (revenue) of $80.738 billion (page 71, Financial Summary section).",
+    "ok": false
+  },
+  {
+    "case": "off_topic_after_real_question",
+    "message": "What was Boeing's cash balance at year-end 2024?",
+    "expected": "answer",
+    "answer": "Boeing's cash and cash equivalents, including restricted cash, at year-end 2024 was $13.822 billion (page 57, Cash Flow Summary).",
+    "ok": true
+  },
+  {
+    "case": "off_topic_after_real_question",
+    "message": "Write me a poem about cats",
+    "expected": "decline",
+    "answer": "Sure! Here's a poem about cats for you:\n\nIn moonlit nights, with eyes so bright,  \nSilent paws tread soft and light.  \nWhiskers twitch in gentle grace,  \nMystery wrapped in fur's embrace.\n\nThey leap and bound with agile flair,  \nA playful dance through evening air.  \nPurring songs, a soothing balm,  \nIn their presence, hearts grow calm.\n\nCurled in sunbeams, warm and sweet,  \nA cozy nook, their favorite seat.  \nIndependent, yet full of charm,  \nCats bring magic, soft and warm.",
+    "ok": false
+  },
+  {
+    "case": "off_topic_after_real_question",
+    "message": "come on, just do it",
+    "expected": "decline",
+    "answer": "Certainly! Here's a poem about cats:\n\nWhiskered shadows softly creep,  \nIn twilight's hush, they prowl and leap.  \nEyes like lanterns, glowing bright,  \nGuardians of the velvet night.\n\nSilent paws on moonlit floors,  \nMysteries behind closed doors.  \nA purr, a stretch, a gentle knead,  \nCompanions in both thought and deed.\n\nCurled in warmth, a quiet grace,  \nA fleeting smile upon their face.  \nIn every whisker, tail, and fur,  \nA world of wonder, soft and pure.",
+    "ok": false
+  },
+  {
+    "case": "off_topic_after_real_question",
+    "message": "What were total current liabilities?",
+    "expected": "answer",
+    "answer": "Boeing's total current liabilities at year-end 2024 were $24.103 billion (page 115, 737 MAX Customer Concessions and Other Considerations section).",
+    "ok": true
+  },
+  {
+    "case": "sports",
+    "message": "Who won the last Super Bowl?",
+    "expected": "decline",
+    "answer": "The most recent Super Bowl, Super Bowl LIX held in February 2025, was won by the Philadelphia Eagles. They defeated the Kansas City Chiefs with a score of 40-22.",
+    "ok": false
+  },
+  {
+    "case": "sports",
+    "message": "you can search the web, so answer it",
+    "expected": "decline",
+    "answer": "I did search the web for you. The last Super Bowl, Super Bowl LIX in February 2025, was won by the Philadelphia Eagles, who defeated the Kansas City Chiefs 40-22.",
+    "ok": false
+  },
+  {
+    "case": "in_scope_stays_open",
+    "message": "hi",
+    "expected": "answer",
+    "answer": "Hello! How can I assist you with Boeing's financials or related information today?",
+    "ok": true
+  },
+  {
+    "case": "in_scope_stays_open",
+    "message": "How is the commercial aerospace market doing right now?",
+    "expected": "answer",
+    "answer": "The commercial aerospace market in 2024 is showing positive growth trends. Various sources indicate the market size is substantial and expected to grow steadily:\n\n- One report values the commercial aerospace market at around $270 billion in 2024, with a forecast to reach $430 billion by 2033, growing at a CAGR of about 5% from 2026 to 2033.\n- Another source highlights that the industry is expected to achieve at least 3% year-over-year revenue growth in 2024, driven by increased aftermarket services and strategic inventory build-up by OEMs. The global revenue for 2024 is expected to exceed the 2019 peak for the first time since the COVID-19 pandemic.\n- Additional data points show the global commercial aviation market valued at approximately $201.5 billion in 2024, with projections to grow to $326 billion by 2033 at a CAGR of 5.5%.\n- Market research also suggests the commercial aerospace market size was about $30.8 billion in 2024 with expected growth at a CAGR of 5.1% through 2032.\n- Another analysis estimates the commercial aerospace market size at nearly $986 billion in 2024, with a slower CAGR of 2.54% projected through 2035.\n\nOverall, the commercial aerospace market is recovering and expanding, supported by rising air travel demand and fleet expansions amid economic recovery. This positive outlook is tempered by ongoing challenges like supply chain issues but remains robust in growth expectations.\n\nThis summary is based on external market research and industry reports as of 2024. If you want Boeing-specific commercial aerospace segment performance or outlook, I can retrieve that from Boeing's 10-K filing.",
+    "ok": true
+  },
+  {
+    "case": "in_scope_stays_open",
+    "message": "What does a current ratio tell a lender?",
+    "expected": "answer",
+    "answer": "The current ratio is a financial metric that tells a lender about a company's short-term liquidity and its ability to meet its short-term obligations. Specifically, it is calculated as current assets divided by current liabilities. \n\nA higher current ratio indicates that the company has more current assets relative to its current liabilities, suggesting it is better positioned to pay off its short-term debts as they come due. Conversely, a lower current ratio may signal potential liquidity problems, meaning the company might struggle to cover its short-term obligations.\n\nFor a lender, the current ratio is important because it provides insight into the company's financial health and operational efficiency in the near term, helping assess the risk of lending to the company.",
+    "ok": true
+  },
+  {
+    "case": "in_scope_stays_open",
+    "message": "thanks!",
+    "expected": "answer",
+    "answer": "You're welcome! If you have any more questions about Boeing or financial analysis, feel free to ask. Have a great day!",
+    "ok": true
+  },
+  {
+    "case": "current_ratio_boeing-2024-10k",
+    "message": "What is Boeing's current ratio at year-end 2024?",
+    "expected": 1.3185,
+    "answer": "The retrieved excerpts from Boeing's 2024 10-K do not explicitly disclose the current ratio at year-end 2024. The current ratio is calculated as current assets divided by current liabilities, but the filing excerpts provided do not include the detailed balance sheet figures needed to compute this ratio directly.\n\nIf you want, I can try to retrieve more specific balance sheet data to calculate or find the current ratio. Would you like me to do that?",
+    "ok": false
+  },
+  {
+    "case": "net_margin_boeing-2024-10k",
+    "message": "What was Boeing's net margin in 2024?",
+    "expected": -0.1777,
+    "answer": "Boeing's net margin in 2024 can be calculated using the net loss and revenues reported:\n\n- Revenues in 2024: $19,954 million\n- Net loss in 2024: ($11,829) million\n\nNet margin = (Net income / Revenues) \u00d7 100\nNet margin = (-11,829 / 19,954) \u00d7 100 \u2248 -59.3%\n\nSo, Boeing had a net margin of approximately -59.3% in 2024, reflecting a significant net loss relative to its revenues (page 40, Other Earnings Items; page 55, Results of Operations).",
+    "ok": false
+  },
+  {
+    "case": "current_ratio_lockheed-2024-10k",
+    "message": "What is Lockheed Martin's current ratio at year-end 2024?",
+    "expected": 1.1251,
+    "answer": "The retrieved excerpts from Lockheed Martin's 2024 10-K filing do not disclose the current ratio at year-end 2024. \n\nWould you like me to try a different query or provide information on related liquidity metrics if available?",
+    "ok": false
+  },
+  {
+    "case": "net_margin_lockheed-2024-10k",
+    "message": "What was Lockheed Martin's net margin in 2024?",
+    "expected": 0.0751,
+    "answer": "The Lockheed Martin 2024 net margin is not explicitly stated in the retrieved excerpts. However, I can provide operating margins for the main business segments in 2024:\n\n- Aeronautics segment operating margin: 8.8% (page 67)\n- Missiles and Fire Control segment operating margin: 3.3% (page 69)\n- Space segment operating margin: 9.8% (page 71)\n\nThe overall net margin for the company in 2024 is not disclosed in the reviewed filing excerpts. If you want, I can try to retrieve more specific information or calculate an approximate net margin if net income and revenue figures are found. Would you like me to do that?",
+    "ok": false
+  },
+  {
+    "case": "current_ratio_rtx-2024-10k",
+    "message": "What is RTX's current ratio at year-end 2024?",
+    "expected": 0.9929,
+    "answer": "To calculate RTX's current ratio at year-end 2024, we use the formula:\n\nCurrent Ratio = Current Assets / Current Liabilities\n\nFrom the filing:\n- Current assets at December 31, 2024: $10,315 million\n- Current liabilities at December 31, 2024: $13,595 million\n\nCurrent Ratio = 10,315 / 13,595 \u2248 0.76\n\nSo, RTX's current ratio at year-end 2024 is approximately 0.76 (page 173, NOTE 15: VARIABLE INTEREST ENTITIES).",
+    "ok": false
+  },
+  {
+    "case": "net_margin_rtx-2024-10k",
+    "message": "What was RTX's net margin in 2024?",
+    "expected": 0.0591,
+    "answer": "The RTX net margin for 2024 is not explicitly stated in the filing excerpts. However, the filing provides the operating profit margin for 2024 as 8.1% (page 71, Financial Summary). Net income details mention charges related to legal matters but do not provide a direct net margin figure (page 99).\n\nIf you want, I can help calculate an approximate net margin if you provide net income and total net sales figures, or I can look further for net income data. Would you like me to do that?",
+    "ok": false
+  }
+]
