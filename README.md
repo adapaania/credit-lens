@@ -23,7 +23,8 @@ creditlens/
 │   │   ├── memo.py                # figure extraction, ratios, memo narrative
 │   │   ├── agent/
 │   │   │   ├── graph.py           # LangGraph agent: state, nodes, MemorySaver
-│   │   │   ├── tools.py           # retrieve_filing, tavily_search
+│   │   │   ├── scope.py           # off-topic check that runs before the agent
+│   │   │   ├── tools.py           # retrieve_filing, calculate_ratios, tavily_search
 │   │   │   └── prompts.py         # centralized prompt text
 │   │   ├── ingestion/
 │   │   │   ├── parse.py           # pymupdf4llm PDF -> per-page markdown
@@ -34,6 +35,7 @@ creditlens/
 │   │       ├── dense.py           # naive dense retrieval, top-k 8 (eval baseline only)
 │   │       ├── hybrid.py          # dense + BM25, RRF fusion, Cohere rerank to top-6 (production)
 │   │       └── query_rewrite.py   # LLM query rewrite before retrieval (production)
+│   ├── tests/                     # pytest, LLM calls faked, no keys needed
 │   ├── requirements.txt
 │   ├── Procfile                   # Railway process command
 │   └── railway.toml               # Railway deployment config
@@ -58,6 +60,7 @@ creditlens/
 │   ├── cohere_langchain_embeddings.py  # LangChain Embeddings shim around our Cohere client
 │   ├── run_evals.py               # orchestrator: python evals/run_evals.py --pipeline naive|hybrid [--rewrite]
 │   ├── run_refusal_check.py       # runs refusal-type questions through the live agent, not the eval pipeline
+│   ├── run_guardrail_check.py     # multi-turn off-topic conversations and chat ratios, against a running app
 │   └── results/                   # naive/hybrid/hybrid-rewrite_results.{json,md}, refusal_check*, ambiguity_probe_check.md
 ├── scripts/
 │   ├── ingest.py                  # parse -> chunk -> index each filing
@@ -147,17 +150,20 @@ Three pipelines live in `backend/app/retrieval/`:
 
 ## Agent
 
-`backend/app/agent/graph.py` builds a two-node LangGraph `StateGraph`: an `agent` node (`openai/gpt-4.1-mini` via OpenRouter) bound to two tools, and a `tools` node that executes them. A `MemorySaver` checkpointer persists conversation history per `thread_id`.
+`backend/app/agent/graph.py` builds a LangGraph `StateGraph`. A `scope` node checks each message first. Off-topic messages go to a fixed decline, questions about a supported ratio go straight to `calculate_ratios`, and everything else goes to an `agent` node (`openai/gpt-4.1-mini` via OpenRouter) bound to three tools, with a `tools` node that executes them. A `MemorySaver` checkpointer persists conversation history per `thread_id`.
 
-Two tools (`backend/app/agent/tools.py`):
+Three tools (`backend/app/agent/tools.py`):
 
 - `retrieve_filing(query, filing_id)` — rewrites the query, then runs hybrid retrieval. Any company-specific financial figure must come from here.
+- `calculate_ratios(filing_id)` — current ratio, net margin, cash-to-debt, and debt-to-revenue, using the memo's figure extraction and its ratio code, so chat and memo share one definition.
 - `tavily_search(query)` — web search for market/industry/general context. Never used for filing-specific figures.
 
 Routing and citation rules live in `backend/app/agent/prompts.py`: filing figures need a `(page N, section)` citation, Tavily results are described as external context, and conflicting sources get an explicit boundary explanation.
 
 A few implementation notes worth knowing:
 
+- **Topic guardrail.** `scope.py` classifies each message together with the recent conversation, so "just give me the answer" after a weather question is still recognized as off-topic. Declined turns are hidden from the agent's later context. If the check itself fails, the message goes to the agent, whose system prompt carries the same rule.
+- **Ratios are forced through code.** The model used to do its own division on whatever table retrieval returned, and reported RTX's current ratio as 0.76 from a note on variable interest entities (page 173) instead of 0.99 from the balance sheet (page 123). Choosing the ratio path is now a graph edge, not a tool choice left to the model. Other ratios and earlier years still go through `retrieve_filing`, with a prompt rule to use consolidated totals only.
 - **Filing-scope refusal.** The system prompt states the `filing_id`-to-company mapping explicitly and instructs the model to decline and redirect if asked about a company other than the one covered by the selected filing — even if the model already "knows" the figure. This closes a real leak where the model would answer with a correct competitor figure but cite a page/section retrieved from the wrong company's filing. Before/after evidence: `evals/results/refusal_check.md`.
 - **`thread_id` vs `filing_id`.** One `thread_id` per browser session, but `filing_id` comes from the dropdown and can change per message — so it travels inline with every message (`[Selected filing_id: ...]`) rather than being baked into a one-time system prompt.
 - **Citation extraction.** `run_agent()` recovers citations by matching page numbers mentioned in the final answer against every `retrieve_filing` result seen anywhere in the thread — not just the current turn's tool calls — so citations still populate on a follow-up answered from conversation memory.
@@ -236,7 +242,16 @@ python ../evals/run_evals.py --pipeline hybrid
 python ../evals/run_evals.py --pipeline hybrid --rewrite
 ```
 
-Requires `OPENROUTER_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, and `COHERE_API_KEY` in `backend/.env`. Each run takes a few minutes — 22 questions × (retrieval + answer generation), plus Ragas's own multi-step LLM evaluation per question.
+Unit tests and the guardrail check:
+
+```bash
+cd backend && pip install -r requirements-dev.txt && pytest
+python ../evals/run_guardrail_check.py --chat-url http://localhost:8000/chat --label after   # needs a running backend
+```
+
+`evals/results/guardrail_check_before.json` is the deployed app before the topic guardrail and ratio path were added: 6/20 passed, with all 8 off-topic turns answered and all 6 ratio questions wrong or unanswered.
+
+The eval runs require `OPENROUTER_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, and `COHERE_API_KEY` in `backend/.env`. Each run takes a few minutes — 22 questions × (retrieval + answer generation), plus Ragas's own multi-step LLM evaluation per question.
 
 `ragas` and its `langchain-community` pin live in `evals/requirements.txt`, separate from `backend/requirements.txt` — Railway never needs them, only local eval runs do.
 
